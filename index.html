@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UML Modeling Visualizer</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--ink:#1c2333;--muted:#657089;--line:#dde2ee;--accent:#4f46e5;--head:#e8ecff;--stroke:#2f3a56;--hl:#fde68a;--co:#eef0ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e121b;--card:#171d2a;--ink:#e7ebf4;--muted:#8e9ab2;--line:#29324a;--accent:#8b93ff;--head:#25305a;--stroke:#a4b3d4;--hl:#5b4a14;--co:#1d2442;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e121b;--card:#171d2a;--ink:#e7ebf4;--muted:#8e9ab2;--line:#29324a;--accent:#8b93ff;--head:#25305a;--stroke:#a4b3d4;--hl:#5b4a14;--co:#1d2442;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(110deg,#3b2fa8,#4f46e5 55%,#0ea5e9);color:#fff;padding:26px 28px 22px;position:relative}
+header h1{margin:0 0 4px;font-size:30px}header p{margin:0;opacity:.9}
+.hb{position:absolute;right:20px;top:18px;display:flex;gap:8px}.hb button{background:#ffffff26;color:#fff;border:1px solid #ffffff55;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
+.tabs{display:flex;gap:10px;padding:16px 28px;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:99px;padding:9px 22px;font:inherit;cursor:pointer;white-space:nowrap}.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.wrap{display:grid;grid-template-columns:minmax(300px,.9fr) 1.25fr;gap:26px;max-width:1400px;margin:0 auto;padding:26px 28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.card h2{margin:0 0 8px;font-size:22px}.card ul{padding-left:20px;margin:8px 0}.card li{margin:5px 0}
+.co{background:var(--co);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;margin:14px 0}
+.dt h3{margin:16px 0 4px;font-size:17px}dl{margin:0}dt{font-weight:700;margin-top:10px}dd{margin:2px 0 0;color:var(--ink)}
+#tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;min-height:34px;color:var(--muted);font-size:14px}
+#tb button{background:var(--co);border:1px solid var(--accent);color:var(--ink);border-radius:8px;padding:5px 12px;cursor:pointer;font:inherit;font-size:14px}
+#dg svg{width:100%;height:auto;display:block;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+:root{--sx:1}
+.nd{fill:var(--card);stroke:var(--stroke);stroke-width:1.4}.hd{fill:var(--head)}.t{fill:var(--ink);font:600 13px system-ui,sans-serif}.tn{font-weight:400}.sm{fill:var(--muted);font:11px system-ui,sans-serif}.mo{fill:var(--ink);font:12px ui-monospace,Menlo,monospace}.ln{stroke:var(--stroke);stroke-width:1.5;fill:none}.d{stroke-dasharray:6 5}.hit{stroke:transparent;stroke-width:14;fill:none}.lb{paint-order:stroke;stroke:var(--card);stroke-width:4px;fill:var(--ink);font:11.5px system-ui,sans-serif;text-anchor:middle}.mkf{fill:var(--card);stroke:var(--stroke)}.mkk{fill:var(--stroke);stroke:var(--stroke)}.mko{fill:none;stroke:var(--stroke)}.fl{fill:var(--stroke)}.bd{fill:none;stroke:var(--muted);stroke-dasharray:4 4}.cur>.nd{fill:var(--hl)}.dim{opacity:.18}
+g[data-k]{cursor:pointer}g[data-k]:hover>.nd{stroke:var(--accent)}.on>.nd,.on>.ln{stroke:var(--accent);stroke-width:3}
+@media (max-width:900px){.wrap{grid-template-columns:1fr;padding:16px}.hb{position:static;margin-top:10px}header{padding:18px}}
+</style></head><body>
+<header><h1>UML Modeling Visualizer</h1><p>Software Engineering · Object-oriented modelling, after Lethbridge &amp; Laganière (2005)</p>
+<div class="hb"><button id="bs">Export SVG</button><button id="bp">Export PNG</button><button id="bt">Theme</button></div></header>
+<nav class="tabs" id="tabs"></nav>
+<div class="wrap"><section class="card" id="pl"></section><section class="card"><div id="tb"></div><div id="dg"></div></section></div>
+<script>
+const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';
+const DEFS=`<defs><marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path class="mkf" d="M1,1L11,6L1,11z"/></marker><marker id="arr" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path class="mko" stroke-width="1.5" d="M1,1L11,6L1,11"/></marker><marker id="fa" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path class="mkk" d="M1,1L11,6L1,11z"/></marker><marker id="dh" viewBox="0 0 16 12" refX="1" refY="6" markerWidth="17" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path class="mkf" d="M1,6L8,1L15,6L8,11z"/></marker><marker id="df" viewBox="0 0 16 12" refX="1" refY="6" markerWidth="17" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path class="mkk" d="M1,6L8,1L15,6L8,11z"/></marker></defs>`;
+const STY=[...document.styleSheets[0].cssRules].filter(r=>/^\.|^g\[/.test(r.selectorText||'')).map(r=>r.cssText).join('');
+let G={},INFO={},cur='uc',sel='uc1',sqN=9,stt='Closed',note='',D,timer;
+const K=k=>(sel===k?' on':'')+(cur==='st'&&k==='s_'+stt?' cur':'');
+const W=(k,s)=>k?`<g data-k="${k}" class="${K(k)}">${s}</g>`:s;
+const T=(x,y,s,c='t',a='middle')=>`<text class="${c}" x="${x}" y="${y}" text-anchor="${a}">${s}</text>`;
+const reg=(k,x,y,w,h,s)=>G[k]={x,y,w,h,s};
+function edge(b,tx,ty){const cx=b.x+b.w/2,cy=b.y+b.h/2,dx=tx-cx,dy=ty-cy;if(!dx&&!dy)return[cx,cy];const hw=b.w/2,hh=b.h/2;let t;
+ if(b.s==='e')t=1/Math.hypot(dx/hw,dy/hh);else if(b.s==='d')t=1/(Math.abs(dx)/hw+Math.abs(dy)/hh);else t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9);return[cx+dx*t,cy+dy*t]}
+const ST={gen:['','tri'],real:['d','tri'],assoc:['',''],arr:['','arr'],dep:['d','arr'],comp:['','','df'],agg:['','','dh']};
+function conn(a,b,ty,lab='',bend=0,ma='',mb='',k=''){const A=G[a],B=G[b];let p=edge(A,B.x+B.w/2,B.y+B.h/2),q=edge(B,A.x+A.w/2,A.y+A.h/2),mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,d;
+ if(bend){const dx=q[0]-p[0],dy=q[1]-p[1],n=Math.hypot(dx,dy)||1;mx+=-dy/n*bend*2;my+=dx/n*bend*2;p=edge(A,mx,my);q=edge(B,mx,my);d=`M${p[0]},${p[1]} Q${mx},${my} ${q[0]},${q[1]}`;mx=(p[0]+2*mx+q[0])/4;my=(p[1]+2*my+q[1])/4}else d=`M${p[0]},${p[1]} L${q[0]},${q[1]}`;
+ const[ds,me,ms]=ST[ty];let s=`<path class="hit" d="${d}"/><path class="ln ${ds}" d="${d}"${me?` marker-end="url(#${me})"`:''}${ms?` marker-start="url(#${ms})"`:''}/>`;
+ if(lab)s+=T(mx,my-6,lab,'lb');const e=(c,t,f)=>t?T(c[0]+(f[0]-c[0])*.15,c[1]+(f[1]-c[1])*.15-8,t,'lb'):'';return W(k,s+e(p,ma,q)+e(q,mb,p))}
+const N=(k,cx,cy,w,h,l,r=9)=>{reg(k,cx-w/2,cy-h/2,w,h);return W(k,`<rect class="nd" x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" rx="${r}"/>${T(cx,cy+4,l,'t tn')}`)};
+const Dm=(k,cx,cy,r)=>{reg(k,cx-r,cy-r,2*r,2*r,'d');return W(k,`<polygon class="nd" points="${cx},${cy-r} ${cx+r},${cy} ${cx},${cy+r} ${cx-r},${cy}"/>`)};
+const Ini=(k,cx,cy)=>{reg(k,cx-9,cy-9,18,18,'e');return `<circle class="fl" cx="${cx}" cy="${cy}" r="9"/>`};
+const Fin=(k,cx,cy)=>{reg(k,cx-13,cy-13,26,26,'e');return W(k,`<circle class="nd" cx="${cx}" cy="${cy}" r="13"/><circle class="fl" cx="${cx}" cy="${cy}" r="7"/>`)};
+const Bar=(k,cx,cy,w)=>{reg(k,cx-w/2,cy-4,w,8);return W(k,`<rect class="fl" x="${cx-w/2}" y="${cy-4}" width="${w}" height="8" rx="2"/>`)};
+function CB(k,x,y,w,n,st,at,me){const hh=st?42:28,ah=Math.max(at.length,1)*16+8,mh=Math.max(me.length,1)*16+8,h=hh+ah+mh;reg(k,x,y,w,h);
+ let s=`<rect class="nd" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/><path class="hd" d="M${x+1},${y+hh}V${y+4}Q${x+1},${y+1} ${x+4},${y+1}H${x+w-4}Q${x+w-1},${y+1} ${x+w-1},${y+4}V${y+hh}z"/>`+(st?T(x+w/2,y+15,'«'+st+'»','sm'):'')+T(x+w/2,y+(st?34:19),n)+`<path class="ln" style="stroke-width:1" d="M${x},${y+hh}H${x+w}M${x},${y+hh+ah}H${x+w}"/>`;
+ at.forEach((t,i)=>s+=T(x+8,y+hh+17+i*16,t,'mo','start'));me.forEach((t,i)=>s+=T(x+8,y+hh+ah+17+i*16,t,'mo','start'));return W(k,s)}
+/* ---------- diagrams ---------- */
+function bUC(){G={};const E=(k,cx,cy,rx,ry,l,f)=>{reg(k,cx-rx,cy-ry,2*rx,2*ry,'e');return W(k,`<ellipse class="nd" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"${f?` style="fill:var(--hl)"`:''}/>${T(cx,cy+4,l,'t tn')}`)};
+ reg('act',36,235,50,100);let o=`<rect class="bd" x="150" y="14" width="595" height="432" rx="10"/>`+T(165,34,'Text Editor system','sm','start');
+ o+=E('uc1',450,80,110,34,'Open file',1)+E('uc2',320,225,125,32,'Open file by typing name')+E('uc3',600,225,120,32,'Open file by browsing')+E('uc4',320,375,135,32,'Attempt to open missing file')+E('uc5',600,375,100,32,'Browse for file');
+ o+=W('act',`<circle class="nd" cx="61" cy="252" r="13"/><path class="ln" d="M61,265V300M40,277H82M61,300L43,328M61,300L79,328"/>`+T(61,350,'Ordinary User','sm'));
+ o+=conn('act','uc2','assoc')+conn('act','uc3','assoc')+conn('uc2','uc1','gen')+conn('uc3','uc1','gen')+conn('uc4','uc2','dep','«extend»')+conn('uc3','uc5','dep','«include»');return{o,w:760,h:460}}
+function bCL(){G={};let o=CB('ed',30,30,190,'Editor','',['- title: String'],['+ open(name)','+ save()'])+CB('doc',300,30,200,'Document','',['- name: String','- modified: boolean'],['+ insert(text)','+ save()'])+CB('ln',570,40,160,'Line','',['- text: String'],['+ length(): int'])+CB('fs',300,250,200,'FileStore','interface',[],['+ read(name): String','+ write(name, data)'])+CB('lf',50,400,200,'LocalFile','',['- path: String'],['+ read(name): String','+ write(name, data)'])+CB('cf',420,400,200,'CloudFile','',['- url: String'],['+ read(name): String','+ write(name, data)']);
+ o+=conn('ed','doc','agg','edits',0,'1','0..*','rAgg')+conn('doc','ln','comp','',0,'1','1..*','rComp')+conn('lf','fs','real','','','','','rReal')+conn('cf','fs','real','','','','','rReal')+conn('doc','fs','dep','uses',0,'','','rDep');return{o,w:760,h:520}}
+function bSQ(){G={};const P=[['U','Ordinary User',90],['E','Editor',270],['D','FileDialog',450],['F','FileSystem',630]],X={};P.forEach(p=>X[p[0]]=p[2]);const y=i=>100+i*42;
+ const M=[['U','E','choose Open'],['E','D','show()'],['U','D','type or pick a name'],['D','E','fileName',1],['E','F','read(fileName)'],['F','E','content',1],['E','U','display document',1],['F','E','FileNotFound',1],['E','U','show error message',1]];let o='';
+ P.forEach(p=>o+=`<line class="ln d" style="stroke-width:1" x1="${p[2]}" x2="${p[2]}" y1="58" y2="490"/><rect class="nd" x="${p[2]-62}" y="16" width="124" height="40" rx="6"/>`+T(p[2],41,p[1]));
+ o+=`<rect class="bd" x="40" y="${y(5)-26}" width="680" height="${y(8)-y(5)+50}"/><path class="bd" d="M40,${(y(6)+y(7))/2+4}H720"/>`+T(46,y(5)-12,'alt [file exists]','sm','start')+T(46,(y(6)+y(7))/2+18,'[else]','sm','start');
+ M.forEach((m,i)=>{const a=X[m[0]],b=X[m[1]],yy=y(i);o+=`<g data-k="m${i+1}" class="${K('m'+(i+1))}${i>=sqN?' dim':''}"><path class="hit" d="M${a},${yy}H${b}"/><path class="ln ${m[3]?'d':''}" d="M${a},${yy}H${b}" marker-end="url(#${m[3]?'arr':'fa'})"/>${T((a+b)/2,yy-7,(i+1)+'. '+m[2],'mo')}</g>`});return{o,w:760,h:510}}
+const TR=[['Closed','Opening','open(name)',12],['Opening','Open','loaded',0],['Opening','Closed','error / show message',12],['Open','Modified','edit',0],['Modified','Saving','save',12],['Saving','Modified','failed',12],['Saving','Open','saved',0],['Open','Closed','close',0],['Open','Final','quit',0]];
+function bST(){G={};let o=Ini('i',60,120)+N('s_Closed',105,215,110,50,'Closed')+N('s_Opening',285,85,110,50,'Opening')+N('s_Open',485,215,110,50,'Open')+N('s_Modified',485,365,110,50,'Modified')+N('s_Saving',285,365,110,50,'Saving')+Fin('s_Final',690,215);
+ o+=conn('i','s_Closed','arr');TR.forEach((t,i)=>{INFO['t'+i]={t:`Transition: ${t[0]} → ${t[1]}`,rows:[['Event / action',t[2]],['Meaning','When the object is in <b>'+t[0]+'</b> and this event occurs, it moves to <b>'+t[1]+'</b>.']]};o+=conn('s_'+t[0],'s_'+t[1],'arr',t[2],t[3],'','','t'+i)});return{o,w:760,h:440}}
+function bAC(){G={};let o=Ini('i',380,26)+N('a1',380,80,150,34,'Choose Open')+Dm('d1',380,140,22)+N('a2',190,140,150,34,'Type file name')+N('a3',570,140,150,34,'Browse for file')+Dm('mg',380,205,22)+N('a4',380,262,150,34,'Check file exists')+Dm('d2',380,320,22)+N('a5',170,330,150,34,'Show error')+Fin('f1',170,405)+Bar('fk',380,385,170)+N('a6',270,440,150,34,'Read file content')+N('a7',490,440,150,34,'Apply syntax mode')+Bar('jn',380,495,170)+N('a8',380,535,150,34,'Display document')+Fin('f2',380,585);
+ o+=conn('i','a1','arr')+conn('a1','d1','arr')+conn('d1','a2','arr','[name known]')+conn('d1','a3','arr','[otherwise]')+conn('a2','mg','arr')+conn('a3','mg','arr')+conn('mg','a4','arr')+conn('a4','d2','arr')+conn('d2','a5','arr','[missing]')+conn('a5','f1','arr')+conn('d2','fk','arr','[exists]')+conn('fk','a6','arr')+conn('fk','a7','arr')+conn('a6','jn','arr')+conn('a7','jn','arr')+conn('jn','a8','arr')+conn('a8','f2','arr');return{o,w:760,h:610}}
+function bPK(){G={};const P=(k,x,y,w,h,n,it)=>{reg(k,x,y+20,w,h);return W(k,`<rect class="nd" x="${x}" y="${y}" width="80" height="22" rx="3"/><rect class="nd" x="${x}" y="${y+20}" width="${w}" height="${h}" rx="3"/>`+T(x+w/2,y+44,n)+it.map((s,i)=>T(x+w/2,y+66+i*18,s,'mo')).join(''))};
+ let o=P('pUI',250,20,260,100,'ui',['EditorWindow','FileDialogView','MenuBar'])+P('pDom',250,185,260,100,'domain',['Document','Line','Editor'])+P('pPer',250,345,260,100,'persistence',['FileStore','LocalFile','CloudFile'])+P('pUt',590,185,150,100,'util',['Logger','Settings']);
+ o+=conn('pUI','pDom','dep','«use»',0,'','','dp1')+conn('pDom','pPer','dep','«use»',0,'','','dp1')+conn('pDom','pUt','dep','«import»',0,'','','dp2')+conn('pPer','pUt','dep','',0,'','','dp2');return{o,w:760,h:470}}
+const B={uc:bUC,cl:bCL,sq:bSQ,st:bST,ac:bAC,pk:bPK};
+/* ---------- content ---------- */
+const TABS=[['uc','Use case'],['cl','Class'],['sq','Sequence'],['st','State'],['ac','Activity'],['pk','Package']],DEF={uc:'uc1',cl:'ed',sq:'m1',st:'s_Closed',ac:'a1',pk:'pUI'};
+const PAN={uc:{t:'Use case diagrams',b:['Show what <b>actors</b> (users or other systems) can do with the system.','<b>Specialization</b> (hollow arrow): a more specific use case refines a general one.','<b>«include»</b>: a shared part pulled out into its own use case.','<b>«extend»</b>: optional or exceptional behaviour added to a base use case.'],c:'Click any use case in the diagram to read its flow.'},
+cl:{t:'Class diagrams',b:['A class box has three compartments: name, attributes, operations (<code>+</code> public, <code>-</code> private).','<b>Association</b> is a line with multiplicities such as 1 and 0..*.','<b>Aggregation</b> (hollow diamond) is a weak whole-part link; <b>composition</b> (filled diamond) is a strong one.','<b>Realization</b> (dashed, hollow triangle) links a class to an interface; <b>dependency</b> is a dashed open arrow.'],c:'Click a class or a relationship to see its role.'},
+sq:{t:'Sequence diagrams',b:['Each participant has a <b>lifeline</b>; time flows downward.','Solid arrows are calls; dashed arrows are returns.','An <b>alt</b> fragment shows alternatives, each chosen by a guard.'],c:'Use the Step buttons to replay the interaction one message at a time.'},
+st:{t:'State machine diagrams',b:['Show the states of one object and the <b>transitions</b> between them.','A transition is labelled <i>event [guard] / action</i>.','The filled dot is the <b>initial</b> state; the bullseye is the <b>final</b> state.'],c:'Click the event buttons above the diagram to simulate the document.'},
+ac:{t:'Activity diagrams',b:['Rounded boxes are <b>actions</b>; arrows show control flow.','A <b>diamond</b> is a decision (guards in brackets) or a merge.','A <b>bar</b> is a fork or join: the branches in between run in parallel.'],c:'Click any action or decision to read what it does.'},
+pk:{t:'Package diagrams',b:['A <b>package</b> groups related classes into a namespace.','Dashed arrows are <b>dependencies</b>: the source needs the target.','Good layering avoids cycles: UI depends on domain, never the reverse.'],c:'Click a package to see what it contains.'}};
+const r=(t,rows)=>({t,rows});
+Object.assign(INFO,{
+uc1:r('UC1: Open file',[['Actors','Ordinary user'],['Goal','Load an existing file into the editor.'],['Precondition','The editor is running.'],['Main flow','1. User chooses Open.<br>2. System asks which file.<br>3. User identifies the file (typing or browsing).<br>4. System reads and displays the contents.'],['Postcondition','The document is shown and ready to edit.']]),
+uc2:r('UC2: Open file by typing name',[['Relationship','Specializes UC1 (hollow arrow).'],['Flow','1. User types the file name.<br>2. System looks it up and opens it.'],['Extension','UC4 extends this case when the name does not exist.']]),
+uc3:r('UC3: Open file by browsing',[['Relationship','Specializes UC1 and always includes UC5.'],['Flow','1. System runs Browse for file (UC5).<br>2. User selects a file.<br>3. System opens it.']]),
+uc4:r('UC4: Attempt to open missing file',[['Relationship','«extend» of UC2: optional behaviour.'],['Trigger','Only when the typed name matches no file.'],['Flow','System reports the file does not exist and lets the user retry or cancel.']]),
+uc5:r('UC5: Browse for file',[['Relationship','«include» from UC3: shared behaviour.'],['Flow','Show folders; user navigates; user selects; system returns the chosen path.'],['Reuse','Save as and Import can include it too.']]),
+act:r('Actor: Ordinary User',[['Meaning','A role outside the system that interacts with it. Actors are roles, not specific people.']]),
+ed:r('Editor',[['Role','Top-level controller that owns the open documents.'],['Operations','open(name), save()']]),
+doc:r('Document',[['Role','Holds the text as lines and tracks whether it has unsaved changes.']]),
+ln:r('Line',[['Role','One line of text. It cannot exist without its Document.']]),
+fs:r('«interface» FileStore',[['Role','Hides where files live. Declares operations only, no data.']]),
+lf:r('LocalFile',[['Role','Realizes FileStore using the local disk.']]),
+cf:r('CloudFile',[['Role','Realizes FileStore using a remote service.']]),
+rAgg:r('Aggregation',[['Meaning','An Editor has 0..* Documents, but a Document can exist without it.']]),
+rComp:r('Composition',[['Meaning','A Document is made of 1..* Lines. Deleting the document deletes its lines.']]),
+rReal:r('Realization',[['Meaning','LocalFile and CloudFile promise to provide every operation of FileStore.']]),
+rDep:r('Dependency',[['Meaning','Document uses FileStore only temporarily, for example as a parameter.']]),
+m1:r('1. choose Open',[['Meaning','The user picks Open from the menu.']]),m2:r('2. show()',[['Meaning','The editor creates and displays the file dialog.']]),m3:r('3. type or pick a name',[['Meaning','The user gives the file name inside the dialog.']]),m4:r('4. fileName',[['Meaning','Dashed arrow = return. The dialog hands back the chosen name.']]),m5:r('5. read(fileName)',[['Meaning','The editor asks the file system for the file.']]),m6:r('6. content',[['Guard','[file exists]'],['Meaning','The file contents come back.']]),m7:r('7. display document',[['Meaning','The editor shows the document to the user.']]),m8:r('8. FileNotFound',[['Guard','[else]'],['Meaning','The file system reports that the file is missing.']]),m9:r('9. show error message',[['Meaning','The editor tells the user what went wrong.']]),
+s_Closed:r('State: Closed',[['Meaning','No document is loaded. This is the initial state.']]),s_Opening:r('State: Opening',[['Meaning','The file is being read from disk.']]),s_Open:r('State: Open',[['Meaning','The document matches the file on disk.']]),s_Modified:r('State: Modified',[['Meaning','There are unsaved changes.']]),s_Saving:r('State: Saving',[['Meaning','The changes are being written to disk.']]),s_Final:r('Final state',[['Meaning','The application has quit; no further events are handled.']]),
+a1:r('Choose Open',[['Meaning','The user starts the Open command.']]),d1:r('Decision',[['Meaning','Does the user already know the file name? Exactly one guard is true.']]),a2:r('Type file name',[['Meaning','The user enters the name directly.']]),a3:r('Browse for file',[['Meaning','The user picks the file from a folder view.']]),mg:r('Merge',[['Meaning','Both branches continue as one flow.']]),a4:r('Check file exists',[['Meaning','The system looks the file up on disk.']]),d2:r('Decision',[['Meaning','Guards: [missing] or [exists].']]),a5:r('Show error',[['Meaning','Tell the user the file was not found, then stop.']]),fk:r('Fork',[['Meaning','The two actions below run in parallel.']]),a6:r('Read file content',[['Meaning','Load the text into memory.']]),a7:r('Apply syntax mode',[['Meaning','Choose highlighting from the file type.']]),jn:r('Join',[['Meaning','Wait until both parallel actions are finished.']]),a8:r('Display document',[['Meaning','Show the loaded, highlighted document.']]),f1:r('Final node',[['Meaning','The flow ends after the error.']]),f2:r('Final node',[['Meaning','The flow ends with the document displayed.']]),i:r('Initial node',[['Meaning','Where the flow starts.']]),
+pUI:r('Package: ui',[['Contains','EditorWindow, FileDialogView, MenuBar'],['Depends on','domain']]),pDom:r('Package: domain',[['Contains','Document, Line, Editor'],['Depends on','persistence, util']]),pPer:r('Package: persistence',[['Contains','FileStore, LocalFile, CloudFile'],['Depends on','util']]),pUt:r('Package: util',[['Contains','Logger, Settings'],['Depends on','nothing: a leaf package, safe to reuse']]),dp1:r('Dependency',[['Meaning','Dashed arrow: the source package uses classes of the target. Changes ripple against the arrow.']]),dp2:r('Dependency on util',[['Meaning','Shared helpers are imported by several layers.']])});
+/* ---------- rendering ---------- */
+function render(){D=B[cur]();$('#dg').innerHTML=`<svg xmlns="${NS}" viewBox="0 0 ${D.w} ${D.h}">${DEFS}${D.o}</svg>`;
+ const P=PAN[cur],I=INFO[sel];$('#pl').innerHTML=`<h2>${P.t}</h2><ul>${P.b.map(b=>`<li>${b}</li>`).join('')}</ul><div class="co">${P.c}</div>`+(I?`<div class="dt"><h3>${I.t}</h3><dl>${I.rows.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl></div>`:'');
+ let tb='Click any element for details.';
+ if(cur==='sq')tb=`<button data-a="p">◀ Prev</button><button data-a="n">Step ▶</button><button data-a="pl">⏵ Play</button><button data-a="rs">Show all</button><span>${sqN}/9 messages</span>`;
+ if(cur==='st'){tb=`<b style="color:var(--ink)">Current state: ${stt}</b>`+(stt==='Final'?'<button data-a="re">↺ Restart</button>':TR.map((t,i)=>t[0]===stt?`<button data-e="${i}">${t[2]}</button>`:'').join(''))+(note?`<span>${note}</span>`:'')}
+ $('#tb').innerHTML=tb}
+function go(t){clearInterval(timer);cur=t;sel=DEF[t];sqN=9;stt='Closed';note='';document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));render()}
+$('#tabs').innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
+$('#tabs').onclick=e=>{const b=e.target.closest('button');b&&go(b.dataset.t)};
+$('#dg').onclick=e=>{const g=e.target.closest('[data-k]');if(g){sel=g.dataset.k;render()}};
+const seqSet=n=>{sqN=Math.max(0,Math.min(9,n));if(sqN)sel='m'+sqN;render()};
+$('#tb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;clearInterval(timer);
+ if(b.dataset.e!==undefined){const t=TR[+b.dataset.e];stt=t[1];note=`${t[0]} → ${t[1]} on ${t[2]}`;sel='s_'+stt;render()}
+ else if(a==='re'){stt='Closed';note='';sel='s_Closed';render()}
+ else if(a==='n')seqSet(sqN+1);else if(a==='p')seqSet(sqN-1);else if(a==='rs'){sqN=9;render()}
+ else if(a==='pl'){sqN=0;render();timer=setInterval(()=>{seqSet(sqN+1);if(sqN>=9)clearInterval(timer)},900)}};
+/* ---------- export & theme ---------- */
+function svgStr(){const cs=getComputedStyle(document.documentElement);return`<svg xmlns="${NS}" viewBox="0 0 ${D.w} ${D.h}" width="${D.w}" height="${D.h}"><style>${STY}</style>${DEFS}<rect width="${D.w}" height="${D.h}" fill="var(--card)"/>${D.o}</svg>`.replace(/var\(--([\w-]+)\)/g,(_,n)=>cs.getPropertyValue('--'+n).trim())}
+function dl(blob,n){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('#bs').onclick=()=>dl(new Blob([svgStr()],{type:'image/svg+xml'}),cur+'-diagram.svg');
+$('#bp').onclick=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=D.w*2;c.height=D.h*2;const x=c.getContext('2d');x.scale(2,2);x.drawImage(im,0,0,D.w,D.h);c.toBlob(b=>dl(b,cur+'-diagram.png'))};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgStr())};
+$('#bt').onclick=()=>{const h=document.documentElement,dk=h.dataset.theme?h.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;h.dataset.theme=dk?'light':'dark';render()};
+go('uc');
+</script></body></html>
